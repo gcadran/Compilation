@@ -1,0 +1,43 @@
+unite          : unitprog | unitmodule ;
+unitprog       : 'programme' ident ':' declarations corps ;
+unitmodule     : 'module' ident ':' declarations;
+declarations   : partiedef ? partieref ? consts ? vars ? decprocs ? ;
+partiedef      : 'def' ident (',' ident)* ptvg ;
+partieref      : 'ref' specif (',' specif)* ptvg ;
+specif         : ident ('fixe' '(' type ( ',' type)* ')' ) ?
+                 ('mod' '(' type ( ',' type )* ')' ) ? ;
+consts         : 'const' PtGen(11) (ident PtGen(6) '=' PtGen(13) valeur ptvg PtGen(15))+ ;
+vars           : 'vars' PtGen(12)(type ident PtGen(20)PtGen(6)PtGen(19)( ','PtGen(18) ident PtGen(20)PtGen(6)PtGen(19))* ptvg )+ ;
+type           : 'ent' PtGen(16) | 'bool' PtGen(17) ;
+decprocs       :  (decproc ptvg)+ ;
+decproc        : 'proc' ident parfixe ? parmod ? consts ? vars ? corps ;
+ptvg           : ';' PtGen(14) | ;
+corps          : 'debut' instructions 'fin' ;
+parfixe        : 'fixe' '(' pf ( ';' pf)* ')' ;
+pf             : type ident (',' ident)* ;
+parmod         : 'mod' '(' pm ( ';' pm)* ')' ;
+pm             : type ident (',' ident)* ;
+instructions   : instruction (';' instruction)* ;
+instruction    : inssi | inscond | boucle | lecture | ecriture | affouappel | ;
+inssi          : 'si' expression 'alors' instructions
+                 ('sinon' instructions)?
+                 'fsi' ;
+inscond        : 'cond' expression ':' instructions
+                 (',' expression ':' instructions)*
+                 ('aut' instructions | ) 'fcond' ;
+boucle         : 'ttq' expression 'faire' instructions 'fait' ;
+lecture        : 'lire' '(' ident (',' ident)* ')' ;
+ecriture       : 'ecrire' '(' expression (',' expression)* ')' ;
+affouappel     :  ident (':=' expression
+                  | ( effixes ( effmods ) ? ) ? ) ;
+                  
+effixes        : '(' (expression (',' expression)* ) ? ')' ;
+effmods        : '(' ( ident (',' ident)* ) ? ')' ;
+expression     : exp1 ( 'ou'PtGen(33) exp1 )* ;
+exp1           : exp2 ( 'et'PtGen(32) exp2 )* ;
+exp2           : 'non' PtGen(31) exp2 | exp3 ;
+exp3           : exp4 ( '=' PtGen(25) exp4 | '<>' PtGen(26) exp4 | '>' PtGen(27) exp4 | '>=' PtGen(28) exp4 | '<' PtGen(29) exp4 | '<='PtGen(30) exp4 ) ? ; 
+exp4           : exp5 ( PtGen(21) '+' exp5 PtGen(23) | PtGen(22) '-' exp5 PtGen(24) ) * ;
+exp5           : primaire ('*' PtGen(9) primaire | 'div' PtGen(10) primaire ) * ;
+primaire       : valeur | ident PtGen(6) | '(' PtGen(7) expression ')' PtGen(8) ;
+valeur         : nbentier PtGen(1) | '+' PtGen(2) nbentier | '-' PtGen(3) nbentier | 'vrai' PtGen(4) | 'faux' PtGen(5) ; 
